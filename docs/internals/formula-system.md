@@ -186,7 +186,8 @@ data loads rather than when a character is built.
 
 A scope is an `ImplementedScope`. PCGen's subinterface is `PCGenScope`, in
 `pcgen/cdom/formula/scope/`, with implementations for the global scope, equipment,
-skills, stats and dynamic scopes.
+skills, stats and dynamic scopes. The strings a data file uses are in
+[solver variables](../lst/concepts/solver-variables.md#the-scope-names).
 
 Two steps bind a variable:
 
@@ -200,12 +201,15 @@ what `MODIFYOTHER` needs a scope argument for.
 
 ### Functions
 
-`code/src/java/plugin/function/` holds eight functions available inside formulas:
+The `formula` module registers thirteen built-in functions, such as `if` and `max`, in
+`FormulaUtilities`. [Solver variables](../lst/concepts/solver-variables.md#formulas) lists them.
+`code/src/java/plugin/function/` adds eight more:
 
 | Function | Does |
 |---|---|
 | `getFact` | read a `FACT` |
-| `Get`, `getOther` | read a variable, from this object or another scope |
+| `Get` | return an object, given its format name and its key |
+| `getOther` | read a variable in another scope |
 | `Lookup` | look a value up in a table |
 | `Group` | the objects matching a group or type |
 
@@ -234,13 +238,14 @@ return ((long) getUserPriority() << 32) + toDo.getInherentPriority();
 The consequence is worth stating plainly:
 
 - **`PRIORITY=n` from the data wins**, because it occupies the high 32 bits.
-- **The operator's own inherent priority breaks ties** at equal user priority. That is
-  what makes `SET` apply before `ADD` before `MULTIPLY` with no order written anywhere.
+- **The operator's own inherent priority breaks ties** at equal user priority. `SET` runs
+  first, then `MULTIPLY`, `DIVIDE`, `ADD`, `MAX` and `MIN`.
+  [`PRIORITY`](../lst/concepts/variables-and-formulas.md#priority) has the full table.
 - **User priority defaults to 0**, so data that sets no priority is ordered entirely by
   operator.
 
-That is why `PRIORITY` is rarely needed — the default ordering already matches what
-arithmetic expects.
+An `ADD` therefore lands after a `MULTIPLY`. To multiply a sum, give the `MULTIPLY` a higher
+`PRIORITY`.
 
 ## What bites when you change the solver
 

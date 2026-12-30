@@ -39,6 +39,8 @@ FACTDEF:DEITY|Title	DATAFORMAT:STRING	REQUIRED:NO	VISIBLE:YES	EXPLANATION:The de
 | `DATAFORMAT` | the value type: `STRING`, `NUMBER`, `SIZEADJUSTMENT` and others |
 | `REQUIRED` | whether every object of that type must set it |
 | `VISIBLE` | `YES`, `DISPLAY`, `EXPORT` or `NO`. **Unset means hidden**, so a fact with no `VISIBLE` reaches no output sheet |
+| `SELECTABLE` | `YES` lets a [chooser](choosers.md) pick by the fact, as in `CHOOSE:DEITY\|Title=The Example` |
+| `DISPLAYNAME` | the label shown for the fact |
 | `EXPLANATION` | text for whoever reads the declaration later |
 
 After that declaration, any deity line may write:
@@ -46,6 +48,9 @@ After that declaration, any deity line may write:
 ```
 Sample Deity	ALIGN:LG	FACT:Title|The Example
 ```
+
+One fact name has one `DATAFORMAT` across every object type. Declaring `Title` as a
+`STRING` for deities and a `NUMBER` for races fails.
 
 `FACTSETDEF:` is the same, for a fact that holds several values rather than one. A deity
 belongs to one pantheon or to five, so pantheon is a fact set.
@@ -108,6 +113,23 @@ DEFAULTVARIABLEVALUE:STRING|
 Without a default, a formula reading an unset variable has nothing to read. See
 [variables and formulas](variables-and-formulas.md).
 
+## FUNCTION
+
+A data set can name a formula and reuse it:
+
+```
+FUNCTION:sampleHalf	VALUE:floor(arg(0)/2)	EXPLANATION:Half, rounded down.
+```
+
+A formula then calls `sampleHalf(SampleReach)`. `arg(0)` is the first argument, `arg(1)` the
+second. The number must be typed as a digit, not calculated.
+
+Two files may declare the same function only with the same `VALUE`. Otherwise the second
+fails with `attempted to reassign from`. See
+[solver variables](solver-variables.md#formulas) for the formula language.
+
+*Source: [`ValueToken.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/datacontrol/ValueToken.java), [`ArgFunction.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/code/src/java/pcgen/base/formula/library/ArgFunction.java)*
+
 ## Code controls
 
 A different mechanism, and easy to confuse with the above. Code controls switch **engine
@@ -147,8 +169,8 @@ The other 49 controls exist in the code and no shipped data uses them.
 **An undeclared fact fails where it is used, not where it is missing.** The error names
 the deity or race line, and the actual fault is a missing declaration file.
 
-**Declaration files must load first.** The PCC decides the order. A data control line
-after the content that needs it is too late.
+**The PCC must name the declaration file.** Its position in the PCC does not matter. PCGen
+loads declarations before content, in [an order no data can change](sources.md).
 
 **An ability category is not a type.** `TYPE:` selects which abilities belong to a
 category. The category itself is a separate declaration.

@@ -1853,3 +1853,38 @@ six interface and module counts joined the registry.
 
 **The build claims** came from `./gradlew --dry-run` with `-PjavaVersion=21`, because this
 machine has no JDK 25. That proves the task graph. It does not prove that the build passes.
+
+
+## 2026-12-30  the old wiki, mined by vote
+
+- source: 557 pages of the old PCGen wiki. 71 pages now, one of them new.
+- Three reviewers read the wiki from different seats: a data author, a formula system user
+  and a Java developer. Each proposed additions with proof from the source at the pin. Each
+  then voted on all of them. Two votes of three were needed.
+- 25 additions and 7 corrections passed. 4 additions failed, and are in `BACKLOG.md`. One
+  proposed correction failed too, because its page was incomplete rather than wrong.
+
+**The wiki was a lead and never a source.** It states no licence and much of it is stale. No
+text, table or example was copied. Several of its claims are false at the pin, such as a
+`TABLE:` tag in a `.pcc` and an `INCREMENT` part in `TEMPVALUE`.
+
+**New page:** `lst/concepts/solver-variables.md`. `MODIFY` had been documented for months
+with a note that the declaration syntax "was not verified". It is now.
+
+**What the handbook had wrong:**
+
+- `formula-system.md` said `ADD` runs before `MULTIPLY`. It runs after.
+- `formula-system.md` said `Get` reads a variable. It returns an object.
+- `data-controls.md` said the PCC decides when declarations load. The loader does.
+- `internals/choosers.md` said a mistyped term is rejected. It becomes a reference.
+- `token-system.md` said a failed load is undone. A failed tag is.
+- `cdom-model.md` said a reference always gets a real object. It can get an empty one.
+- The model key scanner missed two registrations, so three places said 23 keys. It is 25.
+
+One more came up while writing. `sources.md` gave Reload as Shift+R, and it is Ctrl+Shift+R.
+The prerequisite table was not counted by the pinned method. All its rows are re-measured.
+
+**Read from the source and never run:** that Reload skips `.pcc` files, and that a warning
+queued by a passing tag is discarded. Both pages say so.
+
+`check_counts.py` now holds 47 figures. It reads the shipped data once for all of them.

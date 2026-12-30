@@ -156,6 +156,14 @@ Name the tag and show the offending value. Most of the diagnosis in
 [when it breaks](../start/when-it-breaks.md) comes down to whether this message was
 written well.
 
+**A warning needs a different call.** `Logging.addParseMessage` only queues a message.
+`LstUtils.processToken` prints the queue when the tag fails and discards it when the tag
+passes. A warning in a `ComplexParseResult` goes the same way. To warn about valid input,
+call `Logging.log` or `Logging.deprecationPrint`. This comes from the source and has not been
+watched in a running load.
+
+*Source: [`LstUtils.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/lst/LstUtils.java), [`ComplexParseResult.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/token/ComplexParseResult.java)*
+
 ## 6. Write the test
 
 Mirror the package under `code/src/test/plugin/lsttokens/` and extend the matching base.

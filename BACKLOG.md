@@ -8,7 +8,7 @@ The narrative of how each item was decided is in `log.md`. This file holds the s
 
 ## Where the handbook stands
 
-**70 pages.** The generated [tag index](docs/lst/reference/tag-index.md) covers all 706
+**71 pages.** The generated [tag index](docs/lst/reference/tag-index.md) covers all 706
 tags. `docs/internals/` is 22 pages, larger than every other section combined. Every
 subsystem page ends with a "what bites" section, indexed from
 `internals/design.md`.
@@ -23,7 +23,7 @@ found about thirty-five errors, all fixed. `appendix/credits.md` was checked on
 configured and the edit link is in the build, and the licence claims match `LICENSE` and
 `DECISIONS.md`.
 
-**Every measured number is now checked.** `tools/check_counts.py` re-derives 27 published
+**Every measured number is now checked.** `tools/check_counts.py` re-derives 47 published
 figures from the pinned source and the shipped data, and fails either when the source
 stops producing one or when the page stops stating it. Counts had been the largest error
 class in every audit this project ran, and were the last recurring failure with no tool
@@ -107,6 +107,20 @@ opens it, so that churn measures the people maintaining a widget. One line went 
 | `ListContext` | — | 21 callers against `getObjectContext`'s 266. A paragraph in `adding-a-tag.md`, never a page |
 | `Logging.deprecationPrint` | `Logging.java:60,66` | uncited, but one paragraph in `adding-a-tag.md` |
 
+**The wiki's bonus and prerequisite redesigns, and its migration plans.** The old PCGen wiki
+holds many proposals that were never built. `EQVAR` and `SELECTION` have no class in the
+source. A page about them would teach tags that do not load.
+
+**Four wiki facts that three reviewers voted down on 2026-12-30.** Each is true at the pin.
+
+- What PCGen asks when a character is opened with other sources loaded.
+- `CHANNEL:` and `input()`. `internals/changing-behaviour.md` owns the mechanism, and
+  shipped data has three uses.
+- How game mode references are re-pointed on every load. It matters only to a game mode
+  tag that names a data object.
+- The rule for a solver variable's name, as a separate entry. It went into
+  `lst/concepts/solver-variables.md` instead.
+
 ## Not worth covering
 
 | Upstream material | Why not |
@@ -126,7 +140,7 @@ cites the implementing class, and uses invented example content.
 
 | Source | Supplies |
 |---|---|
-| `code/src/test/plugin/lsttokens/` — 363 test classes | accepted and rejected syntax, per tag |
+| `code/src/test/plugin/lsttokens/` — 364 test classes | accepted and rejected syntax, per tag |
 | `installers/release-notes/` — 5.10 to 6.09.05 | what changed, and when |
 | `plugin/lsttokens/deprecated/` — 32 classes | the deprecation map |
 | `data/zen_test/` — 47 files | small complete data sets. The broken subset is five files under `pcgen_test_advanced/pcgen_broken_tests/`, mostly commented out, covering two narrow cases |
@@ -139,7 +153,7 @@ cites the implementing class, and uses invented example content.
 `tools/scan_tokens.py` works because every LST token declares `getTokenName()` as a
 literal. Output tokens are the same — of 154 classes, 80 return a literal and 74 a
 constant declared in the same file, none computed — so name, class, package, origin and
-deprecation flag are generated. The 23 FreeMarker model keys came with it.
+deprecation flag are generated. The 25 FreeMarker model keys came with it.
 
 Two things stay hand-written, and this is why the reference is only half solved:
 

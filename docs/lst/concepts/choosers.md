@@ -104,6 +104,26 @@ Beyond those, two plugin families extend what can appear there:
 
 Both accept a leading `!` to invert them.
 
+### Limiting spells by level
+
+In `CHOOSE:SPELLS`, four terms take limits in square brackets: `ALL`, `CLASSLIST=`,
+`DOMAINLIST=` and `SPELLTYPE=`.
+
+```
+CHOOSE:SPELLS|CLASSLIST=Test Mage[LEVELMIN=1;LEVELMAX=2]
+```
+
+| Limit | Keeps |
+|---|---|
+| `LEVELMIN=<formula>` | spells of at least that level |
+| `LEVELMAX=<formula>` | spells of at most that level |
+| `KNOWN=YES` or `KNOWN=NO` | spells the character knows, or does not know |
+
+A semicolon joins the limits. Shipped data uses them in **463** `CHOOSE:` fields. Any
+other word in the brackets logs `Unknown restriction`.
+
+*Source: [`AbstractRestrictedSpellPrimitive.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/token/AbstractRestrictedSpellPrimitive.java)*
+
 ## How many choices
 
 Four tags control counting, and they are not the same thing.
@@ -188,6 +208,10 @@ the choice without asking again.
 
 **A chooser on an ungranted object never runs.** Nothing warns you. Check that
 something actually grants the object.
+
+**A mistyped term is read as an object's key.** Nothing fails at the line. After the load,
+the log reports an unconstructed reference with the mistyped name, and does not mention
+`CHOOSE:`.
 
 **`CHOOSE:FEAT` is deprecated.** Use `CHOOSE:ABILITY` or `CHOOSE:ABILITYSELECTION`. The
 old class still loads, and nothing is logged.

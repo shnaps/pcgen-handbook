@@ -88,21 +88,24 @@ PREMULT:1,[PRERACE:1,Sample Folk],[PREABILITY:1,CATEGORY=FEAT,Sample Feat]
 Each bracketed group is a complete prerequisite. The leading count says how many groups
 must pass, so `1` is OR and a count equal to the number of groups is AND.
 
-`PREMULT` is the second most used prerequisite overall, at 15,808 uses. Nesting
+`PREMULT` is the second most used prerequisite overall, at 15,805 uses. Nesting
 is where real data spends most of its complexity.
 
 ## The ones you will actually meet
 
-Ranked by use in shipped data:
+The first six are the most used in shipped data. `PREFACT` ranks lower and needs a
+declaration elsewhere. The counts are fields that start with the tag, so a
+prerequisite inside a `BONUS:` is not counted.
 
 | Tag | Uses | Checks |
 |---|---|---|
-| `PREABILITY` | 16,302 | has an ability, by category |
-| `PREMULT` | 15,808 | combines other prerequisites |
-| `PREVARGTEQ` | 9,800 | a variable is at least some value |
-| `PRECLASS` | 7,127 | has levels in a class |
-| `PRETYPE` | 4,600 | the object has a type |
-| `PRETEXT` | 3,600 | free text shown to the reader, always passes |
+| `PREABILITY` | 16,278 | has an ability, by category |
+| `PREMULT` | 15,805 | combines other prerequisites |
+| `PREVARGTEQ` | 9,754 | a variable is at least some value |
+| `PRECLASS` | 7,092 | has levels in a class |
+| `PRETYPE` | 4,561 | the object has a type |
+| `PRETEXT` | 3,584 | free text shown to the reader, always passes |
+| `PREFACT` | 2,072 | an object the character has carries a fact |
 
 ### PREABILITY
 
@@ -116,6 +119,23 @@ Without a category it cannot tell which kind of ability you mean. `CATEGORY.` is
 
 `PREFEAT` still exists and is handled by the same parser, but new data should use
 `PREABILITY` — see [what changed](../../appendix/whats-changed.md).
+
+### PREFACT
+
+```
+PREFACT:1,ABILITIES,SampleSchool=Ember
+```
+
+This passes when at least 1 of the character's abilities has the fact `SampleSchool`
+with the value `Ember`.
+
+The middle part names a group of objects on the character. Shipped data uses
+`ABILITIES`, `TEMPLATES` and `RACE`.
+
+A `FACTDEF:` must declare the fact first. See [data controls](data-controls.md#factdef).
+Without one, the line fails with `Unknown FACT in PREFACT`.
+
+*Source: [`PreFactParser.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/pretokens/parser/PreFactParser.java), [`PreFactTester.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/pretokens/test/PreFactTester.java)*
 
 ### PRETEXT
 

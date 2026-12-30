@@ -91,6 +91,9 @@ Some tags belong on level lines rather than class lines:
 Global tags such as `BONUS`, `ABILITY` and `ADD` work on level lines too, and that is
 where most of a class's progression is written.
 
+A class line tag also works on the level 1 line. On any other level it fails with `used in a
+class level line other than level 1`.
+
 ## A complete example
 
 ```

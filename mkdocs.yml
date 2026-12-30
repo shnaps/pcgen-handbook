@@ -83,6 +83,7 @@ nav:
           - lst/concepts/archetypes.md
           - lst/concepts/declaring-variables.md
           - lst/concepts/variables-and-formulas.md
+          - lst/concepts/solver-variables.md
       - File types:
           - lst/files/pcc.md
           - lst/files/ability.md

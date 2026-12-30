@@ -77,6 +77,22 @@ middle of a line is an ordinary character, not the start of a comment.
 Commenting out a line is how you disable data without deleting it. PCC files ship with
 most of their file references commented out, and you enable one by removing the `#`.
 
+## Lines that start with SOURCE
+
+A line starting with `SOURCE` describes the file, not an object:
+
+```
+SOURCELONG:Test Sourcebook	SOURCESHORT:TEST
+Sample Feat	TYPE:General
+```
+
+Its tags apply to every object created below it in the same file.
+
+The test is on the text alone. An object named `Source Example` is safe, because case matters.
+An object named `SOURCE Example` is never created.
+
+*Source: [`LstObjectFileLoader.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/lst/LstObjectFileLoader.java), [`SourceLoader.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/lst/SourceLoader.java)*
+
 ## Blank lines
 
 Ignored. Use them to group related lines.

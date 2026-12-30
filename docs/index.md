@@ -55,6 +55,7 @@ How the file format actually works.
 | [Archetypes](lst/concepts/archetypes.md) | Swapping out part of a class, the way real data does it |
 | [Declaring a variable](lst/concepts/declaring-variables.md) | `DEFINE`, and the bonus that does nothing without it |
 | [Variables and formulas](lst/concepts/variables-and-formulas.md) | `MODIFY`, `MODIFYOTHER` and the newer formula system |
+| [Solver variables, scopes and tables](lst/concepts/solver-variables.md) | Declaring what `MODIFY` changes, and the formula language |
 
 **File types** — one page per kind of `.lst` file
 

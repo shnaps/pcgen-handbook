@@ -201,8 +201,11 @@ only signal. Treat them as present but not to be used in new sheets.
 ## FreeMarker model keys
 
 A FreeMarker sheet does not use the tokens above directly. It reads a data
-model, and these are its top-level keys, collected from where each is
+model, and these are its registered keys, collected from where each is
 registered.
+
+Read a character key through `pc`, as in `${pc.race}`. Read `version` through
+`pcgen`, as in `${pcgen.version}`. `gamemode.cc` is written in full.
 
 | Key | Registered in |
 |---|---|
@@ -217,6 +220,7 @@ registered.
 | `equipment.all` | `code/src/java/pcgen/cdom/facet/EquipmentFacet.java` |
 | `equipment.equipped` | `code/src/java/pcgen/cdom/facet/EquippedEquipmentFacet.java` |
 | `favoredclass` | `code/src/java/pcgen/cdom/facet/analysis/FavoredClassFacet.java` |
+| `gamemode.cc` | `code/src/java/pcgen/cdom/facet/FacetInitialization.java` |
 | `gender` | `code/src/java/pcgen/cdom/facet/fact/GenderFacet.java` |
 | `hasanyfavoredclass` | `code/src/java/pcgen/cdom/facet/analysis/HasAnyFavoredClassFacet.java` |
 | `kits` | `code/src/java/pcgen/cdom/facet/KitFacet.java` |
@@ -227,6 +231,7 @@ registered.
 | `skills` | `code/src/java/pcgen/cdom/facet/model/SkillFacet.java` |
 | `stats` | `code/src/java/pcgen/cdom/facet/model/StatFacet.java` |
 | `templates` | `code/src/java/pcgen/cdom/facet/model/TemplateFacet.java` |
+| `val` | `code/src/java/pcgen/cdom/facet/LoadContextFacet.java` |
 | `version` | `code/src/java/pcgen/system/PCGenPropBundle.java` |
 | `weaponprofs` | `code/src/java/pcgen/cdom/facet/model/WeaponProfModelFacet.java` |
 

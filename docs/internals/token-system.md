@@ -98,11 +98,26 @@ Two reasons this matters:
 
 - **`unparse` reads the changes back** through the same context, which is what makes
   round-tripping possible.
-- **Loading is undoable.** Changes are held in the context rather than applied
-  directly, so a failed load does not leave half-modified objects.
+- **A failed tag is undoable.** Changes are held in the context rather than applied
+  directly. `LstUtils.processToken` commits or rolls back after each tag. An object with
+  one bad tag keeps its other tags.
 
 A token that writes to the object directly breaks both. The `CAMPAIGN:` token does
 exactly that, with an in-source note admitting it.
+
+### What `unparse` cannot see
+
+Two load contexts exist, and they answer `unparse` differently:
+
+| Context | Removals and `.CLEAR` | Built by |
+|---|---|---|
+| `RuntimeLoadContext` | applied to the object, then forgotten | the program and most token tests |
+| `EditorLoadContext` | kept as separate changes | the LST converter, and some tests |
+
+`ConsolidatedObjectCommitStrategy` serves the first. It reports no removed items and no
+global clear. An `unparse` that runs there returns the final list, not the edits that made it.
+
+*Source: [`ConsolidatedObjectCommitStrategy.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/context/ConsolidatedObjectCommitStrategy.java), [`RunConvertPanel.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/converter/panel/RunConvertPanel.java)*
 
 ## Return values
 
@@ -149,12 +164,26 @@ public interface DeferredToken<T extends Loadable>
 | `PostValidationToken` | after reference resolution, for checks across the finished data set |
 | `PostDeferredToken` | last |
 
-Both of those declare `getPriority()`, and each set runs in that order among itself.
+**A `DeferredToken` must not dereference.** `CDOMSingleRef.get()` throws
+`IllegalStateException` until references resolve. `parseToken` and `DeferredToken.process`
+both run before that, so they may store a reference and not follow it. The other two may.
+`hasBeenResolved()` is the test.
+
+`PostValidationToken` and `PostDeferredToken` declare `getPriority()`, and each set runs in that order among itself.
 
 `BONUS` implements both `CDOMPrimaryToken` and `DeferredToken` — it parses at the line
 and validates once everything exists.
 
 *Source: [`DeferredToken.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/token/DeferredToken.java)*
+
+## Class tags on a level line
+
+`TokenLibrary` wraps every `CDOMPrimaryToken<PCClass>` in a `ClassWrappedToken` and registers
+it for `PCClassLevel`. On the level 1 line, the wrapper applies the tag to the parent class.
+On any other level it returns a `Fail`. It also fails when the parent is a `SubClass` or a
+`SubstitutionClass`.
+
+*Source: [`ClassWrappedToken.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/token/ClassWrappedToken.java), [`TokenLibrary.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/TokenLibrary.java)*
 
 ## Old syntax
 

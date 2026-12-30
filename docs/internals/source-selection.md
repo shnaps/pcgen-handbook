@@ -177,7 +177,8 @@ clears the current data set and calls `Globals.emptyLists()`.
 *Source: [`PCGenActionMap.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/PCGenActionMap.java)*
 
 The whole load runs again in the same process, which makes it the fastest way to test a
-data edit.
+`.lst` edit. It does not re-read a `.pcc`. In the running program, only `Main` constructs a
+`CampaignFileLoader`, once, as a startup task.
 
 ## Migration
 

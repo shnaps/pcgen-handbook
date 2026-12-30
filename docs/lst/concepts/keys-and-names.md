@@ -183,6 +183,12 @@ is safe. Keep keys plain anyway.
 **A key containing `|` breaks ability modification.** The category form splits on the
 first pipe.
 
+**Ten characters in a key log a warning.** They are `, | \ : ; % * = [ ]`. Other tags use
+them as separators. The object still loads, and the log says `prohibited character in a
+key`. To show one of them, put it in the name and give the object a plain `KEY:`.
+
+*Source: [`AbstractReferenceManufacturer.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/cdom/reference/AbstractReferenceManufacturer.java)*
+
 **Sort keys do not affect lookup.** If a reference is not resolving, the sort key is
 never the reason.
 

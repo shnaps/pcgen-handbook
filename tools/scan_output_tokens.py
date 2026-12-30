@@ -49,9 +49,11 @@ RE_CONST_DECL = r'static\s+final\s+String\s+%s\s*=\s*"([^"]+)"'
 
 # OutputDB.register("stats", ...) and friends. All observed names are literals.
 RE_MODEL = re.compile(
-    r"OutputDB\.(?:register|addGlobalModel|registerBooleanPreference)"
+    r"OutputDB\.(?:register|registerModelFactory|addGlobalModel|registerBooleanPreference)"
     r"\s*\(\s*\"([^\"]+)\""
 )
+# FreeMarkerExportHandler publishes these under `gamemode`, not beside the others.
+RE_MODE_MODEL = re.compile(r"OutputDB\.registerMode\s*\(\s*\"([^\"]+)\"")
 
 
 def scan_class(path, origin):
@@ -107,7 +109,10 @@ def scan_models():
             continue
         if "OutputDB." not in text:
             continue
-        for key in RE_MODEL.findall(RE_COMMENT.sub(" ", text)):
+        body = RE_COMMENT.sub(" ", text)
+        found = RE_MODEL.findall(body)
+        found += ["gamemode." + k for k in RE_MODE_MODEL.findall(body)]
+        for key in found:
             keys.setdefault(key, str(f.relative_to(SRC)).replace("\\", "/"))
     return [{"key": k, "registered_in": v} for k, v in sorted(keys.items())]
 

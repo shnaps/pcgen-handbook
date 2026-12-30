@@ -122,7 +122,7 @@ old system is not going away while sheets still use it.
 
 ## What a template may ask an object for
 
-The data model's 23 top-level keys hand back objects. An object then answers a second
+The data model's 25 registered keys hand back objects or values. An object then answers a second
 vocabulary, and it is a different mechanism: the part after the dot in
 `${skill.keyname}`.
 

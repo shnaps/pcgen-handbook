@@ -214,7 +214,7 @@ refContext.resolveReferences(validator);
 
 *Source: [`SourceFileLoader.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/SourceFileLoader.java)*
 
-Every reference is matched to a real object at that moment. A name nobody constructed
+Every reference gets an object at that moment. A name nobody constructed
 produces the error data authors see most often:
 
 ```text
@@ -222,6 +222,13 @@ Unconstructed Reference: Skill Test Awareness
 ```
 
 *Source: [`CDOMFactory.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/cdom/reference/CDOMFactory.java)*
+
+**The reference still resolves.** `CDOMFactory.resolve` logs the error, builds an empty object
+with that name and hands it to the reference. `buildObject` does not register the object, so
+a lookup by key does not find it. No reference is null after a failed load. Code that
+follows one can reach an object with no tags.
+
+A name that starts with `*` is never reported.
 
 A group reference that matches nothing reports separately, naming the type that was
 requested and never loaded.

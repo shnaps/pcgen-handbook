@@ -110,12 +110,25 @@ Only the dispatch's position in this sequence belongs here.
 ## 6. Post-load phases
 
 Names cannot be resolved during loading, because the target may not exist yet. So
-loading finishes first, then:
+loading finishes first. `SourceFileLoader.finishLoad` then runs nine steps in order:
 
-1. `DeferredToken.process` — per-token work needing the whole file set.
-2. Reference resolution — every `CDOMReference` is matched to its target. Unresolved
-   names are reported here.
-3. `PostValidationToken`, then `PostDeferredToken`, each ordered by `getPriority()`.
+1. Build `*LANGBONUS`, an internal ability.
+2. `buildDeferredObjects`.
+3. `buildDerivedObjects` — one skill list and one spell list per class, and one spell list
+   per domain. They wait until now because `KEY:` can change the owner's key.
+4. `DeferredToken.process` — per-token work needing the whole file set.
+5. `validate` — duplicate keys and prohibited characters.
+6. `resolveReferences` — every `CDOMReference` gets its target. Unresolved names are
+   reported here.
+7. `PostValidationToken`, ordered by `getPriority()`.
+8. `PostDeferredToken`, ordered the same way.
+9. `validateDefaults` — the default value of each variable format.
+
+**One bad weapon aborts the load.** After `finishLoad`, `verifyWeaponsMeleeOrRanged` throws on
+a weapon that is neither melee nor ranged. The dialog says `Failed to load
+campaigns, see log for details`. The log names the weapon.
+
+*Source: [`SourceFileLoader.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/SourceFileLoader.java)*
 
 This is why an error can name a file you did not edit: the dangling reference is
 detected by whatever pointed at your object.

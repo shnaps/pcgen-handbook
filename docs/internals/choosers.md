@@ -30,7 +30,7 @@ either separator without being cut.
 
 *Source: [`ChoiceSetLoadUtilities.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/rules/persistence/ChoiceSetLoadUtilities.java)*
 
-## Four kinds of term
+## Five kinds of term
 
 Each comma-separated term is resolved in a fixed order. A qualifier is tried first, and a
 primitive only if that fails.
@@ -40,10 +40,15 @@ primitive only if that fails.
 | `Sample Skill` | a single reference |
 | `TYPE=Lore` | a group reference. See [types](../lst/concepts/types.md) |
 | `!TYPE.Lore` | a `NegatingPrimitive` wrapping the group |
+| `SpellType=Arcane` | a fact group, when the fact is [`SELECTABLE`](../lst/concepts/data-controls.md#factdef) |
 | `PC[...]`, `CLASS[...]` | a qualifier |
 
-A term that resolves to neither logs `Choice argument was not valid` and the whole set
-returns nothing.
+A malformed term, such as one with an unbalanced bracket, logs `Choice argument was not
+valid` and the whole set returns nothing.
+
+A well-formed term that matches no plugin becomes a reference to an object with that key. A
+typing mistake therefore surfaces after the load, as an
+[unconstructed reference](cdom-model.md#references).
 
 ## Primitives and qualifiers
 

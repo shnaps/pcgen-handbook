@@ -17,6 +17,7 @@ Two things fail the check:
 
 Skips without the pinned clone, as lint_wiki.py and check_srd.py do.
 """
+import functools
 import re
 import sys
 from pathlib import Path
@@ -79,35 +80,30 @@ def in_file(regex, relpath):
                if rx.search(line))
 
 
+@functools.lru_cache(maxsize=None)
+def shipped_fields():
+    """Every field in shipped data, read once and shared by all data counts."""
+    found = []
+    for path in (SRC / "data").rglob("*.lst"):
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line[:1] == "#":
+                continue
+            found.extend(field.strip() for field in line.split("\t"))
+    return found
+
+
 def data_fields(tag):
     """Count tag fields in shipped data, by the method WIKI-SCHEMA.md pins.
 
     Scope is data/**/*.lst. Skip a line starting '#'. Split on tabs, strip
     each field, then test the prefix. Never a substring match.
     """
-    total = 0
-    for path in (SRC / "data").rglob("*.lst"):
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line[:1] == "#":
-                continue
-            for field in line.split("\t"):
-                if field.strip().startswith(tag):
-                    total += 1
-    return total
+    return sum(1 for field in shipped_fields() if field.startswith(tag))
 
 
 def data_field_values(tag):
     """The same, returning the whole field so values can be counted."""
-    found = []
-    for path in (SRC / "data").rglob("*.lst"):
-        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line[:1] == "#":
-                continue
-            for field in line.split("\t"):
-                field = field.strip()
-                if field.startswith(tag):
-                    found.append(field)
-    return found
+    return [field for field in shipped_fields() if field.startswith(tag)]
 
 
 # page, what the number counts, the figure on the page, how to derive it.
@@ -133,6 +129,36 @@ REGISTRY = [
     ("lst/concepts/variables-and-formulas.md", "of those naming the Walk mode",
      189, lambda: sum(1 for f in data_field_values("MODIFYOTHER:")
                       if f.split("|")[1:2] == ["Walk"])),
+
+    ("lst/concepts/prerequisites.md", "PREABILITY: fields in shipped data",
+     16278, lambda: data_fields("PREABILITY:")),
+    ("lst/concepts/prerequisites.md", "PREMULT: fields in shipped data",
+     15805, lambda: data_fields("PREMULT:")),
+    ("lst/concepts/prerequisites.md", "PREVARGTEQ: fields in shipped data",
+     9754, lambda: data_fields("PREVARGTEQ:")),
+    ("lst/concepts/prerequisites.md", "PRECLASS: fields in shipped data",
+     7092, lambda: data_fields("PRECLASS:")),
+    ("lst/concepts/prerequisites.md", "PRETYPE: fields in shipped data",
+     4561, lambda: data_fields("PRETYPE:")),
+    ("lst/concepts/prerequisites.md", "PRETEXT: fields in shipped data",
+     3584, lambda: data_fields("PRETEXT:")),
+    ("lst/concepts/prerequisites.md", "PREFACT: fields in shipped data",
+     2072, lambda: data_fields("PREFACT:")),
+    ("lst/concepts/choosers.md", "CHOOSE: fields with a spell limit",
+     463, lambda: sum(1 for f in data_field_values("CHOOSE:")
+                      if re.search(r"\[[^\]]*(LEVELMAX|LEVELMIN|KNOWN)=", f))),
+    ("lst/concepts/display-text.md", "INFO: fields in shipped data",
+     1940, lambda: data_fields("INFO:")),
+    ("lst/concepts/display-text.md", "DESC: fields with a line break entity",
+     3423, lambda: sum("&nl;" in f for f in data_field_values("DESC:"))),
+    ("lst/concepts/bonuses.md", "TEMPVALUE: fields in shipped data",
+     451, lambda: data_fields("TEMPVALUE:")),
+    ("lst/concepts/solver-variables.md", "GLOBAL: fields in shipped data",
+     59, lambda: data_fields("GLOBAL:")),
+    ("lst/concepts/solver-variables.md", "LOCAL: fields in shipped data",
+     57, lambda: data_fields("LOCAL:")),
+    ("lst/concepts/solver-variables.md", "GRANT: fields in shipped data",
+     13, lambda: data_fields("GRANT:")),
 
     ("internals/output-and-saving.md", "classes in plugin/exporttokens",
      140, lambda: files("code/src/java/plugin/exporttokens")),

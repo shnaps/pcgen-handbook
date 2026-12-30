@@ -4,7 +4,7 @@ title: Text the player reads
 
 # Text the player reads
 
-Five tags carry the text a player sees on screen and on a character sheet. Four of them
+Six tags carry the text a player sees on screen and on a character sheet. Four of them
 share one placeholder grammar.
 
 `DESC` is one of the five most-used tags in the data language. Shipped data writes it
@@ -16,6 +16,7 @@ share one placeholder grammar.
 | `ASPECT` | 11,774 | abilities | a named value a sheet can look up |
 | `SAB` | 11,297 | anything grantable | a special ability line |
 | `BENEFIT` | 5,438 | abilities | what the ability gives, in one line |
+| `INFO` | 1,940 | anything | a named block of text a sheet can look up |
 | `TEMPDESC` | 1,035 | anything | the description while a temporary bonus is active |
 
 ## DESC
@@ -69,6 +70,23 @@ a warning telling you to escape it as `%%`.
 
 *Source: [`Description.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/core/Description.java)*
 
+### Characters you cannot type
+
+A tag ends at a line break, and a `|` ends the text. Write an entity instead:
+
+| Write | The reader sees |
+|---|---|
+| `&nl;` | a line break |
+| `&pipe;` | a vertical bar |
+| `&colon;` | `:` |
+| `&lbracket;` `&rbracket;` | `[` `]` |
+| `&amp;` | `&` |
+
+`DESC`, `BENEFIT`, `ASPECT` and `TEMPDESC` decode these. `&nl;` is the common one. It
+appears in **3,423** `DESC` fields.
+
+*Source: [`EntityEncoder.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/io/EntityEncoder.java)*
+
 ### Clearing
 
 ```
@@ -110,6 +128,25 @@ Several aspects may share a name. They accumulate in a list under that key.
 
 *Source: [`AspectToken.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/ability/AspectToken.java)*
 
+## INFO
+
+```
+Test Blade	TYPE:Weapon	INFO:Upkeep|Oil the blade once a month.
+```
+
+`INFO:<name>|<text>` stores one block of text under a name. A FreeMarker sheet reads it as
+`${obj.info.Upkeep}`, where `obj` is the object. The name ignores case.
+
+A second `INFO` with the same name replaces the first. `ASPECT` accumulates instead.
+
+The text is a Java `MessageFormat`, so `{0}` stands for a value. `INFOVARS:<name>|<variable>`
+supplies the values from [solver variables](solver-variables.md). No shipped data uses it.
+
+**What breaks.** An unbalanced `{` fails with `expected a valid MessageFormat`. A name with
+no text after it fails with `expecting '|'`.
+
+*Source: [`InfoLst.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/InfoLst.java), [`InfoVarsLst.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/InfoVarsLst.java), [`InfoModel.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/output/model/InfoModel.java)*
+
 ## BENEFIT and SAB
 
 Both hold a line of text about what something does. They differ in where the text goes.
@@ -131,6 +168,7 @@ only PRExxx subtoken`.
 |---|---|
 | the description of the thing | `DESC` |
 | a value a sheet reads by name | `ASPECT` |
+| the same, on something other than an ability | `INFO` |
 | one line summarising what an ability gives | `BENEFIT` |
 | a special ability granted by a class, race or template | `SAB` |
 

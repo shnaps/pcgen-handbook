@@ -38,7 +38,7 @@ MODIFY:ItemLevel|SET|2
 
 | Argument | Is |
 |---|---|
-| `<variable>` | the variable name. Must be legal in the current scope. |
+| `<variable>` | the variable name. [Declared](solver-variables.md) already, and legal in the current scope. |
 | `<operator>` | what to do. See the table below. |
 | `<instructions>` | the value or formula to apply |
 | `PRIORITY=<n>` | optional, controls ordering |
@@ -74,13 +74,25 @@ type of value they act on: `number`, `set`, `bool`, `string`, `dice`, `cdom`,
 MODIFY:SomeVariable|ADD|2|PRIORITY=100
 ```
 
-Controls the order modifiers are applied in. It is **the only association the system
+Controls the order modifiers are applied in. The lower number runs first. It is **the only association the system
 recognises.** Anything else is rejected with an error naming the association, and the
 same association twice on one tag is also rejected.
 
-Priority defaults to 0 when not set.
+Priority defaults to 0 when not set. At equal priority, the operator decides:
 
-*Source: [`AssociationUtilities.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/cdom/formula/AssociationUtilities.java)*
+| Runs | Operator |
+|---|---|
+| 1st | `SET` |
+| 2nd | `MULTIPLY` |
+| 3rd | `DIVIDE` |
+| 4th | `ADD` |
+| 5th | `MAX` |
+| 6th | `MIN` |
+
+So `SET` 10, `ADD` 2 and `MULTIPLY` 3 give 32, whatever order the lines are in. Give the
+`MULTIPLY` a higher `PRIORITY` than the `ADD` to get 36.
+
+*Source: [`AssociationUtilities.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/cdom/formula/AssociationUtilities.java), [`plugin/modifier/number/`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/modifier/number)*
 
 ## MODIFYOTHER
 
@@ -153,7 +165,7 @@ Grouping`, which `getGrouping` does not catch, so the second message never appea
 
 A variable exists inside a scope rather than globally. `MODIFY` therefore validates the
 variable name against the current scope. `MODIFYOTHER` has to name a scope before it
-can name a variable.
+can name a variable. [Solver variables](solver-variables.md#the-scope-names) lists the names.
 
 Shipped data reaches into one scope only. All **192** `MODIFYOTHER` fields name
 `PC.MOVEMENT` and pick a single movement mode by key, 189 of them `Walk`. Nothing in the
@@ -210,12 +222,7 @@ that is shown as `VarHolder`.
 Being honest about the edges, since there is no upstream documentation to check
 against:
 
-- **How variables get declared for this system.** Game modes define them, and
-  `DATACONTROL` and the `VARIABLE` file tags are involved. The exact declaration syntax
-  is not covered here because it was not verified. The older system declares with
-  `DEFINE` — see [declaring a variable](declaring-variables.md).
-- **Formula syntax itself.** What may appear in `<instructions>` is a language of its
-  own, implemented in the separate `formula` module.
+- **Declarations, formulas and tables.** They have [their own page](solver-variables.md).
 - **When to prefer this over `BONUS`.** Most shipped data still uses `BONUS`. There is
   no upstream guidance on migration, and this handbook will not invent any.
 

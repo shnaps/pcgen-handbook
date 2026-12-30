@@ -1436,6 +1436,10 @@
       "registered_in": "code/src/java/pcgen/cdom/facet/analysis/FavoredClassFacet.java"
     },
     {
+      "key": "gamemode.cc",
+      "registered_in": "code/src/java/pcgen/cdom/facet/FacetInitialization.java"
+    },
+    {
       "key": "gender",
       "registered_in": "code/src/java/pcgen/cdom/facet/fact/GenderFacet.java"
     },
@@ -1474,6 +1478,10 @@
     {
       "key": "templates",
       "registered_in": "code/src/java/pcgen/cdom/facet/model/TemplateFacet.java"
+    },
+    {
+      "key": "val",
+      "registered_in": "code/src/java/pcgen/cdom/facet/LoadContextFacet.java"
     },
     {
       "key": "version",

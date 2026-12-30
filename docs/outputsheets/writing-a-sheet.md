@@ -115,8 +115,11 @@ Save it under the game mode's sheet folder and it appears in the export list.
 ## The data model
 
 A model is built from the character and handed to FreeMarker, keyed by the same
-`CharID` the [facets](../internals/facets.md) use. Its 23 top-level keys are listed in
+`CharID` the [facets](../internals/facets.md) use. Its 25 registered keys are listed in
 the [token index](token-index.md).
+
+`${pc.val.SampleReach}` reads a global [solver variable](../lst/concepts/solver-variables.md)
+by name. A variable in any other scope is not available there.
 
 What follows the dot on an object is a second and separate vocabulary, closed and
 registered in one place. [Output and saving](../internals/output-and-saving.md#what-a-template-may-ask-an-object-for)
@@ -157,7 +160,7 @@ a `DEFINE` declared. Built-in variables return false, and the block never render
 
 ## Related
 
-- [Token index](token-index.md) — all 154 output tokens and the 23 model keys
+- [Token index](token-index.md) — all 154 output tokens and the 25 model keys
 - [Character sheets and output](../internals/output-and-saving.md) — the two engines
 - [Declaring a variable](../lst/concepts/declaring-variables.md) — what `pcvar` can read
 - [Facets](../internals/facets.md) — where the model's data comes from

@@ -250,8 +250,14 @@ See [when it breaks](../../start/when-it-breaks.md).
 
 ## Reloading
 
-**Sources → Reload**, or Shift+R. It empties the loaded data and runs the same load
+**Sources → Reload**, or Ctrl+Shift+R. It empties the loaded data and runs the same load
 again in the running program. That is the fastest way to test an edit to a `.lst` file.
+
+**Restart PCGen after editing a `.pcc`.** The program reads `.pcc` files once, at startup, and
+Reload does not read them again. This comes from the source. It has not been tested in a
+running program.
+
+*Source: [`Main.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/system/Main.java), [`PCGenActionMap.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/PCGenActionMap.java)*
 
 ## Saved characters and renamed sources
 

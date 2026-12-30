@@ -157,6 +157,23 @@ TEMPBONUS:PC|STAT|STR|4
 
 Note the third is `EQ`, not `EQUIP`.
 
+### Asking for the amount
+
+`TEMPVALUE:` asks the reader for a number when they apply the bonus. `%CHOICE` in the
+`TEMPBONUS:` becomes that number.
+
+```
+TEMPVALUE:MIN=1|MAX=5|TITLE=Sample Amount	TEMPBONUS:PC|STAT|STR|%CHOICE
+```
+
+All three parts are required, in that order. `MIN` and `MAX` may be formulas. The reader
+picks from every whole number between them. Shipped data uses it **451** times.
+
+**What breaks.** When `MAX` is below `MIN`, or is 0 or less, the reader is asked nothing. The
+log says `Temp Bonus Value had max`.
+
+*Source: [`TempValueLst.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/TempValueLst.java), [`TempBonusHelper.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/facade/TempBonusHelper.java)*
+
 Shipped data has 3,225 `TEMPBONUS:` uses against 170,741 `BONUS:` uses, so it is a
 specialist tool rather than a default.
 
