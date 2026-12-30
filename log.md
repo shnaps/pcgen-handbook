@@ -1827,3 +1827,29 @@ section stands. `Loadable` gained the matching default method, and
 `AbstractReferenceManufacturer`'s change is an interning loop inside
 `resolveGroupReferences` that leaves every claim about its `KeyMap` and duplicate
 shelving true.
+
+
+## 2026-12-30  repin, and a drift check that sees more than tags
+
+- upstream: repinned from `d4ade6d509f4` to `0e01fe87e245654bda826cc94550a8a6b5149b39`,
+  70 commits on. 70 pages.
+- Zero tags added, removed or changed, so the weekly check had passed every Monday.
+
+**The check was looking at one layer.** It compared tag registrations and nothing else.
+Behind a clean report, 38 cited files had changed. Four of them were gone from the path the
+page linked to. `ingest.py` now diffs every cited path against the pin. It raises an issue
+when a tag changes, a cited file goes, or ten cited files change. The workflow updates one
+open issue instead of opening another each week.
+
+**It would also have crashed on the first real change.** `key()` returns three values since
+the September fix, and the report loop still unpacked two. Nothing exercised that path,
+because no tag had changed since.
+
+**What went stale.** The source dialog moved to JavaFX, and its tree has two folder levels,
+not three. `PCGen-base` and `PCGen-Formula` are now `base` and `formula`. CI now fails on a
+Checkstyle violation, where the handbook said nothing did. Tab restoring moved into
+`TabModelService`. `MODIFY` is rejected in a `.pcc` again. Eight measured figures moved, and
+six interface and module counts joined the registry.
+
+**The build claims** came from `./gradlew --dry-run` with `-PjavaVersion=21`, because this
+machine has no JDK 25. That proves the task graph. It does not prove that the build passes.

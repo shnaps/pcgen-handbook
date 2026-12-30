@@ -25,7 +25,7 @@ Sample Deity	ALIGN:LG	DOMAINS:Sample Domain
 | `DOMAINS` | domain list | which domains followers may take |
 | `DEITYWEAP` | weapon list | the favoured weapon |
 
-*Source: [`plugin/lsttokens/deity/`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/plugin/lsttokens/deity)*
+*Source: [`plugin/lsttokens/deity/`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/deity)*
 
 `DOMAINS` and `DEITYWEAP` are the two you will use most, at 4,587 and 1,107 uses
 in shipped data.

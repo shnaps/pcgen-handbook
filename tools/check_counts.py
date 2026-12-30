@@ -148,7 +148,7 @@ REGISTRY = [
                      if "extends AbstractExportToken" in p.read_text(encoding="utf-8"))),
 
     ("internals/testing.md", "token test classes",
-     363, lambda: len([p for p in (SRC / "code/src/test/plugin/lsttokens").rglob("*Test.java")
+     364, lambda: len([p for p in (SRC / "code/src/test/plugin/lsttokens").rglob("*Test.java")
                        if "testsupport" not in p.parts])),
 
     ("internals/design.md", "game modes",
@@ -162,30 +162,42 @@ REGISTRY = [
     ("internals/changing-behaviour.md", "setDirty( across the source",
      87, lambda: occurrences("setDirty(", "code/src/java")),
     ("internals/changing-behaviour.md", "GuiAssertions calls",
-     47, lambda: lines_matching(r"GuiAssertions\.\w+\(", "code/src/java")),
+     51, lambda: lines_matching(r"GuiAssertions\.\w+\(", "code/src/java")),
     ("internals/changing-behaviour.md", "files calling them",
-     26, lambda: files_matching(r"GuiAssertions\.\w+\(", "code/src/java",
+     28, lambda: files_matching(r"GuiAssertions\.\w+\(", "code/src/java",
                                 exclude="GuiAssertions.java")),
 
     ("internals/running-and-debugging.md", "Logging.errorPrint calls",
-     832, lambda: occurrences("Logging.errorPrint", "code/src/java")),
+     829, lambda: occurrences("Logging.errorPrint", "code/src/java")),
     ("internals/running-and-debugging.md", "log handler registrations",
      3, lambda: occurrences("Logging.registerHandler(", "code/src/java")),
 
     ("internals/startup.md", "initProperty family call sites",
-     44, lambda: sum(occurrences(n, "code/src/java")
+     41, lambda: sum(occurrences(n, "code/src/java")
                      for n in ("initProperty(", "initInt(", "initBoolean("))
                  - sum(in_file(r"public \w+ " + n,
                                "code/src/java/pcgen/system/PropertyContext.java")
                        for n in ("initProperty", "initInt", "initBoolean"))),
     ("internals/startup.md", "PCGenSettings references",
-     222, lambda: occurrences("PCGenSettings.", "code/src/java")),
+     213, lambda: occurrences("PCGenSettings.", "code/src/java")),
     ("internals/startup.md", "ConfigurationSettings references",
-     115, lambda: occurrences("ConfigurationSettings.", "code/src/java")),
+     105, lambda: occurrences("ConfigurationSettings.", "code/src/java")),
 
     ("internals/ui-layer.md", "DefaultReferenceFacade fields in CharacterFacadeImpl",
-     32, lambda: in_file(r"private(?!.*\bclass\b).*DefaultReferenceFacade",
+     34, lambda: in_file(r"private(?!.*\bclass\b).*DefaultReferenceFacade",
                          "code/src/java/pcgen/gui2/facade/CharacterFacadeImpl.java")),
+    ("internals/ui-layer.md", "gui2 source files",
+     236, lambda: files("code/src/java/pcgen/gui2")),
+    ("internals/ui-layer.md", "gui3 source files",
+     79, lambda: files("code/src/java/pcgen/gui3")),
+    ("internals/ui-layer.md", "gui2 test classes",
+     16, lambda: files("code/src/test/pcgen/gui2", "*Test.java")),
+    ("internals/ui-layer.md", "gui3 test classes",
+     47, lambda: files("code/src/test/pcgen/gui3", "*Test.java")),
+    ("internals/formula-system.md", "source files in base",
+     139, lambda: files("base/code/src/java")),
+    ("internals/formula-system.md", "source files in formula",
+     144, lambda: files("formula/code/src/java")),
     ("internals/ui-layer.md", "facets bridged to the interface layer",
      6, lambda: occurrences("addDataFacetChangeListener", "code/src/java/pcgen/gui2")),
 ]

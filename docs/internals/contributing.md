@@ -9,7 +9,7 @@ by the PCGen project, so treat this as a reading of the repository rather than a
 policy.
 
 All paths are relative to the PCGen repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c).
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39).
 
 ## There is no CONTRIBUTING file
 
@@ -77,7 +77,7 @@ Checkstyle's rules are short enough to list. These are the ones that reject code
 | Array style | `String[] args`, not `String args[]` |
 | End of file | newline required |
 
-*Source: [`checkstyle.xml`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/standards/checkstyle.xml)*
+*Source: [`checkstyle.xml`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/standards/checkstyle.xml)*
 
 Javadoc is configured but not required. Missing parameter and return tags are allowed.
 
@@ -98,24 +98,24 @@ call skips them.
 `AGENTS.md` adds a second rule of the same kind. Log through `pcgen.util.Logging`, using
 `Logging.errorPrint`, rather than calling the logger with a level directly.
 
-## Nothing runs the style checks
+## CI checks style, and your build does not
 
 This is the part worth knowing.
 
 | Tool | Wired into `build` | Fails on violation | Run in CI |
 |---|---|---|---|
-| Checkstyle | no | yes, when run directly | no |
+| Checkstyle | no | yes | yes, on the main sources |
 | PMD | no | no | no |
 | SpotBugs | yes | no | yes, but ignored |
 
 Checkstyle and PMD are detached with `sourceSets = []`. PMD and SpotBugs both set
-`ignoreFailures`. CI runs `build`, `testCoverage`, `itest`, `datatest` and `slowtest`,
-and never `allReports`.
+`ignoreFailures`. CI runs `build checkstyleMain`, and never `allReports`.
+[What CI runs](building.md#what-ci-runs) lists every job.
 
-*Source: [`reporting.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/gradle/reporting.gradle)*
+*Source: [`pcgen.quality-conventions.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/build-logic/src/main/groovy/pcgen.quality-conventions.gradle), [`gradle-test.yml`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/.github/workflows/gradle-test.yml)*
 
-So a change breaking every style rule in the list above still goes green. Run the
-checks yourself:
+So a change breaking a style rule in the list above builds on your machine and fails on the
+pull request. A PMD or SpotBugs finding fails nothing. Run the checks yourself:
 
 ```sh
 ./gradlew allReports
@@ -132,7 +132,7 @@ certificate of origin. What gates a change is a maintainer reading it.
 A new LST tag needs a class and a test. [Adding a tag](adding-a-tag.md) walks through
 the class. The test extends a shared base:
 
-*Source: [`AbstractTokenTestCase.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/test/plugin/lsttokens/testsupport/AbstractTokenTestCase.java)*
+*Source: [`AbstractTokenTestCase.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/test/plugin/lsttokens/testsupport/AbstractTokenTestCase.java)*
 
 It requires seven methods:
 
@@ -159,8 +159,8 @@ Nothing checks for it. Copy the header from a neighbouring file in the same pack
 `AGENTS.md` names constraints that are not enforced by any tool and will break things
 quietly:
 
-- No new class in the main module may share a package name with `PCGen-base` or
-  `PCGen-Formula`. The module system rejects split packages.
+- No new class in the main module may share a package name with `base` or
+  `formula`. The module system rejects split packages.
 - Never re-attach a `JFXPanel`'s Scene to a Stage. Use `PanelFromResource` for a
   standalone dialog and `JFXPanelFromResource` only when embedding in Swing.
 - Do not change how `ConfigurationSettings` finds the install root without

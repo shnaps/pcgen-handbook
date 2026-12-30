@@ -8,7 +8,7 @@ Where things are in the PCGen repository, for someone landing in it for the firs
 time.
 
 Paths are from the repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c)
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39)
 (version `6.09.08.RC1`).
 
 ## Top level
@@ -21,7 +21,8 @@ Paths are from the repository root, at commit
 | `docs/` | the user documentation, served as-is by GitHub Pages |
 | `outputsheets/` | character sheet templates |
 | `plugins/` | build output — the plugin jars, not source |
-| `PCGen-base/`, `PCGen-Formula/` | the formula system, as separate Gradle subprojects |
+| `base/`, `formula/` | the formula system, as separate Gradle subprojects |
+| `build-logic/` | shared Gradle conventions, including Checkstyle, PMD and SpotBugs |
 | `installers/` | packaging |
 
 `AGENTS.md` at the root is the de facto contributor guide, and covers Java work only.
@@ -58,8 +59,8 @@ under `plugin/`. These are the parts of `pcgen.*` a data change passes through:
 
 ## Build
 
-Gradle, with a wrapper. `settings.gradle` is three lines and pulls in the two formula
-subprojects.
+Gradle, with a wrapper. `settings.gradle` pulls in the two formula subprojects and
+`build-logic`. Library versions live in `gradle/libs.versions.toml`.
 
 Build logic is split into `code/gradle/*.gradle` rather than living in one file:
 
@@ -67,7 +68,7 @@ Build logic is split into `code/gradle/*.gradle` rather than living in one file:
 |---|---|
 | `plugins.gradle` | builds the plugin jars, one per package |
 | `distribution.gradle` | assembles the release, including copying `docs/**` verbatim |
-| `release.gradle`, `reporting.gradle` | releases and reports |
+| `release.gradle` | releases |
 
 `code/standards/` holds the Checkstyle, PMD and SpotBugs configuration.
 

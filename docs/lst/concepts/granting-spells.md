@@ -49,7 +49,7 @@ Without it the spell uses the default.
 
 `SPELLS:.CLEARALL` removes every granted spell.
 
-*Source: [`SpellsLst.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/plugin/lsttokens/SpellsLst.java)*
+*Source: [`SpellsLst.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/SpellsLst.java)*
 
 ## SPELLKNOWN
 

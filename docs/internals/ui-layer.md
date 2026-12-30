@@ -9,14 +9,14 @@ engine is not where the code says it is. Both are worth knowing before changing
 anything on screen.
 
 All paths are relative to the PCGen repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c).
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39).
 
 ## Two toolkits
 
 | Package | Toolkit | Files | Owns |
 |---|---|---|---|
-| `pcgen/gui2` | Swing | 241 | the main window and every character tab |
-| `pcgen/gui3` | JavaFX | 54 | dialogs, the preferences panels, splash, toolbar |
+| `pcgen/gui2` | Swing | 236 | the main window and every character tab |
+| `pcgen/gui3` | JavaFX | 79 | dialogs, the preferences panels, splash, toolbar |
 
 The main window is Swing:
 
@@ -24,7 +24,7 @@ The main window is Swing:
 public final class PCGenFrame extends JFrame implements UIDelegate, CharacterSelectionListener
 ```
 
-*Source: [`PCGenFrame.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/PCGenFrame.java)*
+*Source: [`PCGenFrame.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/PCGenFrame.java)*
 
 JavaFX is started anyway during [startup](startup.md), with a bare `new JFXPanel()`,
 because the parts written in JavaFX are embedded inside the Swing window.
@@ -33,13 +33,14 @@ because the parts written in JavaFX are embedded inside the Swing window.
 
 The migration is real but partial. `gui3` holds:
 
-- Dialogs: about, debug, calculator, export, options path, purchase method.
-- The whole preferences panel set, twelve controllers.
+- Dialogs: source selection, data installer, print preview, about, debug, calculator,
+  export, options path, purchase method.
+- The whole preferences panel set, fourteen controllers.
 - The startup splash screen.
 - The toolbar, the status bar, and the random name generator.
 
-The main frame, the character tabs, the source selection dialog and the LST converter
-are all still Swing. Nothing suggests that is changing soon.
+The main frame, the character tabs and the LST converter are all still Swing. Dialogs
+are moving across one at a time.
 
 ### Crossing between them
 
@@ -47,7 +48,7 @@ are all still Swing. Nothing suggests that is changing soon.
 public static JFXPanel wrapParentAsJFXPanel(Parent parent)
 ```
 
-*Source: [`GuiUtility.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui3/GuiUtility.java)*
+*Source: [`GuiUtility.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui3/GuiUtility.java)*
 
 Swing code calls that to embed a JavaFX component. `GuiAssertions` sits beside it and checks
 which thread you are on. Swing and JavaFX each have their own, and mixing them up is
@@ -65,7 +66,7 @@ sees. The intent is written down:
 > provides a key role in separation of the core and the UI layers. The UI can only
 > operate on this interface, the core provides the implementation.
 
-*Source: [`CharacterFacade.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/facade/core/CharacterFacade.java)*
+*Source: [`CharacterFacade.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/facade/core/CharacterFacade.java)*
 
 | Interface | Is |
 |---|---|
@@ -127,7 +128,7 @@ public interface CharacterInfoTab
 }
 ```
 
-*Source: [`CharacterInfoTab.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/tabs/CharacterInfoTab.java)*
+*Source: [`CharacterInfoTab.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/tabs/CharacterInfoTab.java)*
 
 A `ModelMap` is a map keyed by class. A tab builds whatever models it needs, puts them
 in, and gets them back typed. There is no shared base class and no shared model — each
@@ -141,16 +142,17 @@ new.
 ### Restoring is deliberately staggered
 
 `InfoTabbedPane` does not restore every tab at once. It restores the **visible** tab
-directly, then queues the rest on a single-thread executor.
+directly, then restores the rest one at a time. `TabModelService` queues each as its own
+event on the Swing thread, so a click can land between two tabs.
 
-The queue is a `PriorityQueue` ordered by a comparator that reads a timing map — how long
+The queue is a `PriorityQueue` ordered by a timing map — how long
 each tab took to restore last time. **Tabs that were fast go first.** A tab never
 restored yet sorts ahead of one that has a recorded time.
 
 A slow tab therefore cannot delay the tab the user is looking at. The cost of the slow
 ones is paid while the reader is busy elsewhere.
 
-*Source: [`InfoTabbedPane.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/tabs/InfoTabbedPane.java)*
+*Source: [`TabModelService.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/tabs/TabModelService.java)*
 
 ### What this means when you add one
 
@@ -179,7 +181,7 @@ listeners on the same objects. That is how one model feeds two toolkits.
 
 ### How a change reaches a widget
 
-Not by listening to the model. `CharacterFacadeImpl` mirrors character state into 32
+Not by listening to the model. `CharacterFacadeImpl` mirrors character state into 34
 `DefaultReferenceFacade` fields of its own, and keeps them current itself.
 
 Six facets are bridged to the facade layer by hand:
@@ -191,7 +193,7 @@ Six facets are bridged to the facade layer by hand:
 | `SkillFacet` | `CharacterLevelsFacadeImpl` |
 
 Six registrations, against the [whole facet set](facets.md). Everything else updates by a
-different route. The facade owns eleven `refresh` methods and five `update` methods —
+different route. The facade owns twelve `refresh` methods and five `update` methods —
 `refreshStatScores`, `refreshRaceRelatedFields`, `refreshWeight` and `updateWealthFields`
 among them. It calls one from the same method that made the change.
 
@@ -199,14 +201,14 @@ among them. It calls one from the same method that made the change.
 facet directly leaves the widget showing the old value until something calls the right
 refresh. That is the practical cost of the boundary problem above.
 
-*Source: [`CharacterFacadeImpl.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/facade/CharacterFacadeImpl.java), [`CharacterLevelsFacadeImpl.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/facade/CharacterLevelsFacadeImpl.java)*
+*Source: [`CharacterFacadeImpl.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/facade/CharacterFacadeImpl.java), [`CharacterLevelsFacadeImpl.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/facade/CharacterLevelsFacadeImpl.java)*
 
 ## The main window
 
 `PCGenUIManager` builds `PCGenFrame` and shows it. The tabs live in `pcgen/gui2/tabs/`,
 and their order is fixed in one place:
 
-*Source: [`InfoTabbedPane.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/tabs/InfoTabbedPane.java)*
+*Source: [`InfoTabbedPane.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/tabs/InfoTabbedPane.java)*
 
 Tab 0 is `SummaryInfoTab`, where a character is created. The others are race, class,
 skills, abilities, domains, spells, inventory, equipping, companions, description,
@@ -214,7 +216,7 @@ temporary bonuses and the character sheet preview.
 
 Choosing sources is not a tab. It is a modal dialog:
 
-*Source: [`SourceSelectionDialog.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/sources/SourceSelectionDialog.java)*
+*Source: [`SourceSelectionDialogPane.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui3/sources/SourceSelectionDialogPane.java)*
 
 That dialog is what starts the [load pipeline](load-pipeline.md).
 
@@ -237,8 +239,8 @@ and `VISIBLE:NO`.
 `fxmlLoader.load()` and log it. An `fx:id` with no matching `@FXML` field, or a `%key`
 with no bundle entry, surfaces there. The dialog then never appears.
 
-Nothing tests this. There are no tab or `InfoTabbedPane` tests at all. The interface
-tests are five `gui2` utility tests and nine `gui3` tests, four of them on dialogs.
+A test covers only some of the panels. `code/src/test/` holds 16 `gui2` test classes and
+47 `gui3` ones, and none of them drives `InfoTabbedPane` itself.
 
 ### A missing translation renders as text
 
@@ -258,13 +260,12 @@ generic dialog instead of the highlight.
 ### Unselected tabs restore lazily and can be cancelled
 
 Only the selected tab restores synchronously. The rest are queued, and the queue is
-cancelled on the next character switch. Storing drains only the tabs that finished, so a
-cancelled tab keeps the previous character's models.
+cancelled on the next character switch. Storing detaches only the tabs that were restored.
 
 Work that must happen when a tab becomes visible belongs in `DisplayAwareTab.tabSelected`,
 which two tabs implement.
 
-*Source: [`Tab.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/util/enumeration/Tab.java), [`InfoTabbedPane.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui2/tabs/InfoTabbedPane.java), [`PanelFromResource.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/gui3/PanelFromResource.java), [`LanguageBundle.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/system/LanguageBundle.java)*
+*Source: [`Tab.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/util/enumeration/Tab.java), [`InfoTabbedPane.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui2/tabs/InfoTabbedPane.java), [`PanelFromResource.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/gui3/PanelFromResource.java), [`LanguageBundle.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/system/LanguageBundle.java)*
 
 ## Settings and language
 

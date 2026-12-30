@@ -9,7 +9,7 @@ tests load real datasets and require them clean.
 
 ## Token tests
 
-`code/src/test/plugin/lsttokens/` mirrors the token packages: **363** test classes, plus
+`code/src/test/plugin/lsttokens/` mirrors the token packages: **364** test classes, plus
 35 shared base classes they extend.
 
 They are the most precise statement of what syntax a tag accepts, often more precise
@@ -51,7 +51,7 @@ extend `AbstractCharacterTestCase`, and run under `./gradlew slowtest`. A test p
 ./gradlew datatest
 ```
 
-Runs `DataTest` and `DataLoadTest` from `code/src/slowtest/`.
+Runs `DataTest`, `DataLoadTest` and `DataEncodingTest` from `code/src/slowtest/`.
 
 `DataLoadTest` loads datasets through the production `SourceFileLoader` and asserts
 **zero errors and zero warnings**. Warnings count, so a deprecation notice fails it.
@@ -99,7 +99,7 @@ Its `setUp` resets static state — `SettingsHandler.setGame("3.5")` and
 `Globals.emptyLists()` among it. That state is global, which is why both slow tasks set
 `forkEvery = 1`.
 
-*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/build.gradle), [`AbstractCharacterTestCase.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/slowtest/pcgen/AbstractCharacterTestCase.java)*
+*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/build.gradle), [`AbstractCharacterTestCase.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/slowtest/pcgen/AbstractCharacterTestCase.java)*
 
 ## The export tests compare against checked-in XML
 
@@ -115,7 +115,7 @@ character it:
 Those `.xml` files are checked into the repository. A deliberate change to how a number
 is computed fails here by design, and the fix is to regenerate them.
 
-*Source: [`PcgenFtlTestCase.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/slowtest/pcgen/inttest/PcgenFtlTestCase.java)*
+*Source: [`PcgenFtlTestCase.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/slowtest/pcgen/inttest/PcgenFtlTestCase.java)*
 
 ## What does not exist
 
@@ -132,7 +132,7 @@ string, assert success, assert the round trip.
 |---|---|
 | `test` | unit tests |
 | `itest` | integration tests, including edit-context round trips |
-| `slowtest` | slow tests |
+| `slowtest` | slow tests, after running `itest` |
 | `inttest` | every character export test at once |
 | `pfinttest` and similar | per-game-mode end-to-end character export |
 

@@ -44,7 +44,7 @@ The descriptor carries a few tags of its own:
 | `MINVER` | the minimum PCGen version required |
 | `MINDEVVER` | the minimum development version required |
 
-*Source: [`campaign/installable/`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/plugin/lsttokens/campaign/installable)*
+*Source: [`campaign/installable/`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/plugin/lsttokens/campaign/installable)*
 
 If the version you are running is older than `MINVER`, the install is refused and
 PCGen says so. That is the usual reason a data set will not install: it was built for

@@ -40,7 +40,7 @@ tools/ingest.py           re-scan upstream, diff, report drift
 and opens an issue when a tag the handbook cites is added, removed or changed.
 
 Currently tracking PCGen `6.09.08.RC1` at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c)
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39)
 — 693 current tags indexed, with 23 deprecated ones listed separately.
 
 ## Building locally
@@ -54,7 +54,7 @@ To refresh the tag data from upstream:
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/PCGen/pcgen.git work/pcgen-src
-git -C work/pcgen-src sparse-checkout set code/src/java code/src/test code/src/slowtest code/gradle code/standards docs data system PCGen-base PCGen-Formula
+git -C work/pcgen-src sparse-checkout set code/src/java code/src/test code/src/slowtest code/gradle code/standards docs data system base formula build-logic .github
 git -C work/pcgen-src rev-parse HEAD > PCGEN-SHA
 python tools/scan_tokens.py && python tools/gen_index.py
 ```

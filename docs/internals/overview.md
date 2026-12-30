@@ -11,7 +11,7 @@ For where files live rather than how code is arranged, see
 [repository layout](architecture.md).
 
 All paths are relative to the PCGen repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c).
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39).
 
 ## The shape of a run
 
@@ -34,22 +34,22 @@ Every box has its own page. This one covers the arrows.
 
 | Project | Provides |
 |---|---|
-| `PCGen-base` | value-semantic utilities: formats, collections, maths |
-| `PCGen-Formula` | the expression parser and solver |
+| `base` | value-semantic utilities: formats, collections, maths |
+| `formula` | the expression parser and solver |
 | `pcgen` | everything else |
 
 Dependencies run one way and only one way:
 
 ```
-PCGen-base  <--  PCGen-Formula  <--  pcgen
+base  <--  formula  <--  pcgen
 ```
 
-Neither library knows PCGen exists. `PCGen-Formula` declares its dependency on
-`PCGen-base` and nothing more.
+Neither library knows PCGen exists. `formula` declares its dependency on
+`base` and nothing more.
 
-*Source: [`PCGen-Formula/build.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-Formula/build.gradle)*
+*Source: [`formula/build.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/build.gradle)*
 
-`PCGen-Formula` is largely generated. Its parser comes from a JavaCC grammar at build
+`formula` is largely generated. Its parser comes from a JavaCC grammar at build
 time, so most of `pcgen.base.formula.parse` has no hand-written source. See
 [the formula system](formula-system.md).
 
@@ -58,20 +58,21 @@ time, so most of `pcgen.base.formula.parse` has no hand-written source. See
 `code/src/java/module-info.java` declares one module, `pcgen`. It requires the two
 libraries as **modules**, not merely as jars on the classpath.
 
-*Source: [`module-info.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/module-info.java)*
+*Source: [`module-info.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/module-info.java)*
 
 That has a consequence contributors run into:
 
 !!! warning "No split packages"
     A class in the `pcgen` module may not sit in a package that also exists in
-    `PCGen-base` or `PCGen-Formula`. Java forbids one package spanning two modules.
+    `base` or `formula`. Java forbids one package spanning two modules.
 
 This is why `pcgen.util` and `pcgen.format` are named as they are. Their natural names
 would have been `pcgen.base.util` and `pcgen.base.format`, which the library already
 owns. There is no `pcgen.base` package anywhere in the main source tree.
 
 The module opens a long list of packages for reflection, mostly for Spring and for
-JavaFX loading its FXML. It exports only eight.
+JavaFX loading its FXML. It exports only eight
+to everyone, and a ninth, `pcgen.cdom.base`, to the FXML loader alone.
 
 ## Four top-level packages
 
@@ -145,7 +146,7 @@ Four places are meant to be boundaries. Two hold.
 | Seam | Holds? |
 |---|---|
 | Plugin jars for tags | **yes** — separate jars, discovered at startup |
-| `PCGen-base` and `PCGen-Formula` | **yes** — enforced by the module system |
+| `base` and `formula` | **yes** — enforced by the module system |
 | The facade layer | partly — 93 of 241 `gui2` files bypass it |
 | Swing versus JavaFX | no — `gui2` reaches into `gui3` more than the reverse |
 
@@ -165,10 +166,10 @@ See [plugin loading](plugin-loading.md) and [the interface layer](ui-layer.md).
 | JavaFX | the newer parts of the interface |
 | argparse4j | command line parsing |
 
-*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/build.gradle)*
+*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/build.gradle)*
 
 Two formula systems is not a mistake in the list. JEP evaluates the older expression
-syntax while `PCGen-Formula` handles the newer one. Both are live. Almost all shipped
+syntax while the `formula` module handles the newer one. Both are live. Almost all shipped
 data runs through JEP. [The formula system](formula-system.md) covers both engines, and
 [the rules engine](rules-engine.md) says which one a given tag reaches.
 

@@ -8,7 +8,7 @@ PCGen has **two formula engines**, and both are live. This page covers what each
 of. [The rules engine](rules-engine.md) owns which tag reaches which one.
 
 The split matters before you read either half. Almost every formula in shipped data runs
-through the older engine, JEP. The newer one, `PCGen-Formula`, is a separate pair of
+through the older engine, JEP. The newer one, the solver, is a separate pair of
 Gradle subprojects and is what `MODIFY` drives.
 
 For the data-side view, see
@@ -26,7 +26,7 @@ is the functions. It sets two variables of its own, `TRUE` and `FALSE`, and
 belongs to `EvaluatorFactory` and the result cache to `VariableProcessor`; `PJEP` only
 reports whether a result may be cached.
 
-*Source: [`PJEP.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/util/PJEP.java)*
+*Source: [`PJEP.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/util/PJEP.java)*
 
 ### The fourteen functions
 
@@ -80,9 +80,9 @@ That is the single most useful fact on this page for a data author. The vocabula
 closed, a misspelt term never announces itself, and the `BONUS:VAR` applies a wrong number
 rather than failing.
 
-*Source: [`VariableProcessor.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/core/VariableProcessor.java)*
+*Source: [`VariableProcessor.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/core/VariableProcessor.java)*
 
-*Source: [`EvaluatorFactory.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/core/term/EvaluatorFactory.java)*
+*Source: [`EvaluatorFactory.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/core/term/EvaluatorFactory.java)*
 
 The full lists are in the two enums. They are not reproduced here — 95 rows of name and
 description is transcription, and the enums stay correct on their own.
@@ -101,10 +101,10 @@ Both packages have tests, in `code/src/slowtest/` rather than `code/src/test/`: 
 command tests under `plugin/jepcommands/`, and three under `pcgen/core/term/`.
 `EvaluatorFactoryTest` is 294 KB and exercises the term vocabulary name by name.
 
-## PCGen-Formula, the newer engine
+## The solver, the newer engine
 
 This half has a debugger. **Tools > View Solver Process** lists every modifier applied to
-one variable and the value after each step, launched from `PCGenActionMap.java:303`. It
+one variable and the value after each step, launched by `SolverViewAction` in `PCGenActionMap`. It
 reads this engine only — [variables and formulas](../lst/concepts/variables-and-formulas.md)
 covers using it.
 
@@ -116,18 +116,18 @@ none of those falls through to `KeyStroke.getKeyStroke`, which returns null, so
 
 ### Two modules
 
-`settings.gradle` is three lines, and two of them are this:
+`settings.gradle` includes both as subprojects:
 
 ```groovy
-include 'PCGen-base', 'PCGen-Formula'
+include 'base', 'formula'
 ```
 
 | Module | Holds | Java files |
 |---|---|---|
-| `PCGen-base` | generic utilities with no formula knowledge — collections, format managers, maths, graphs | ~210 |
-| `PCGen-Formula` | the formula language itself — parser, visitors, scopes, solver | 144 |
+| `base` | generic utilities with no formula knowledge — collections, format managers, maths, graphs | 139 |
+| `formula` | the formula language itself — parser, visitors, scopes, solver | 144 |
 
-The split is deliberate. `PCGen-base` knows nothing about formulas, and `PCGen-Formula`
+The split is deliberate. `base` knows nothing about formulas, and `formula`
 knows nothing about PCGen's game objects. PCGen glues both to its own model in
 `pcgen/cdom/formula/` and `pcgen/rules/context/VariableContext.java`.
 
@@ -138,7 +138,7 @@ knows nothing about PCGen's game objects. PCGen glues both to its own model in
 
 ### The language is generated
 
-`PCGen-Formula/code/src/` has three source roots, not one:
+`formula/code/src/` has three source roots besides its tests:
 
 | Root | Is |
 |---|---|
@@ -151,7 +151,7 @@ why formula syntax is stricter and more consistent than tag argument syntax.
 
 ### Packages worth knowing
 
-Under `PCGen-Formula/code/src/java/pcgen/base/formula/`:
+Under `formula/code/src/java/pcgen/base/formula/`:
 
 | Package | Holds |
 |---|---|
@@ -229,7 +229,7 @@ order. Priority is a single `long`, composed of two parts:
 return ((long) getUserPriority() << 32) + toDo.getInherentPriority();
 ```
 
-*Source: [`CalculationModifier.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/cdom/calculation/CalculationModifier.java)*
+*Source: [`CalculationModifier.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/cdom/calculation/CalculationModifier.java)*
 
 The consequence is worth stating plainly:
 
@@ -242,7 +242,7 @@ The consequence is worth stating plainly:
 That is why `PRIORITY` is rarely needed — the default ordering already matches what
 arithmetic expects.
 
-## What bites when you change PCGen-Formula
+## What bites when you change the solver
 
 The formula engine is a separate Gradle project with its own module boundary. Five things
 differ from working inside `pcgen`.
@@ -295,7 +295,7 @@ identifier string and casts it unchecked. The one guard, `SupplierValueStore
 that accepts the argument classes. Register one ahead of an existing action that also
 matches and it shadows the old one, changing the result format without an error.
 
-*Source: [`FormulaFunction.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-Formula/code/src/java/pcgen/base/formula/base/FormulaFunction.java), [`VariableID.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-Formula/code/src/java/pcgen/base/formula/base/VariableID.java), [`SimpleSolverManager.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-Formula/code/src/java/pcgen/base/solver/SimpleSolverManager.java), [`SimpleOperatorLibrary.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-Formula/code/src/java/pcgen/base/formula/inst/SimpleOperatorLibrary.java), [`FormatManager.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/PCGen-base/code/src/java/pcgen/base/util/FormatManager.java)*
+*Source: [`FormulaFunction.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/code/src/java/pcgen/base/formula/base/FormulaFunction.java), [`VariableID.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/code/src/java/pcgen/base/formula/base/VariableID.java), [`SimpleSolverManager.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/code/src/java/pcgen/base/solver/SimpleSolverManager.java), [`SimpleOperatorLibrary.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/formula/code/src/java/pcgen/base/formula/inst/SimpleOperatorLibrary.java), [`FormatManager.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/base/code/src/java/pcgen/base/util/FormatManager.java)*
 
 ## Related
 

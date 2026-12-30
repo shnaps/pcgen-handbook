@@ -9,7 +9,7 @@ Read this before your first change. It is the shortest path to guessing right ab
 you have not read yet.
 
 All paths are relative to the PCGen repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c).
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39).
 
 ## The problem the design answers
 
@@ -95,7 +95,7 @@ data chooses between them.
 | Where | Old | New | Chosen by |
 |---|---|---|---|
 | saves, AC, reach, initiative and more | hardcoded in Java | a variable | a **code control** |
-| formulas | JEP | `PCGen-Formula` | which tag you wrote |
+| formulas | JEP | the solver, in `formula/` | which tag you wrote |
 | superseded tags | 32 classes in `plugin/lsttokens/deprecated/` | their replacements | still parsed, warned about |
 
 Shipped game modes set only a handful of the code controls, so for most data the old path
@@ -145,7 +145,7 @@ the one extension point with no template test to copy.
 the class only makes the tag parse. Something in Java has to read the key back. See
 [the rules engine](rules-engine.md#what-bites-when-you-change-a-calculation).
 
-*Source: [`plugins.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/gradle/plugins.gradle)*
+*Source: [`plugins.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/gradle/plugins.gradle)*
 
 ## Not an extension point
 
@@ -168,7 +168,7 @@ you start.
 |---|---|
 | the loader, or adding a file type | [load pipeline](load-pipeline.md#what-bites-when-you-change-the-loader) |
 | how a number is computed | [rules engine](rules-engine.md#what-bites-when-you-change-a-calculation) |
-| the formula engine itself | [formula system](formula-system.md#what-bites-when-you-change-pcgen-formula) |
+| the formula engine itself | [formula system](formula-system.md#what-bites-when-you-change-the-solver) |
 | character state | [facets](facets.md#what-bites-when-you-add-or-change-a-facet) |
 | a choice or selection | [choosers](choosers.md#what-bites-when-you-change-a-choice) |
 | a tab or a widget | [interface layer](ui-layer.md#what-bites-when-you-change-the-interface) |
@@ -183,7 +183,7 @@ Five that cut across all of them are on
 
 Two seams hold and two leak, and
 [the overview measures which](overview.md#the-seams). The two that hold — plugin jars and
-the `PCGen-base` and `PCGen-Formula` modules — are the two a tool enforces. The two that
+the `base` and `formula` modules — are the two a tool enforces. The two that
 leak are the two policed by convention.
 
 Take that as the rule when you add something. A boundary nobody checks will not survive,

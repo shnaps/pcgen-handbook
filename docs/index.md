@@ -128,7 +128,7 @@ three in order.
 | [The token system](internals/token-system.md) | How every tag is a class, and why that matters |
 | [How a chooser resolves](internals/choosers.md) | `CHOOSE:` from string to list, primitives and qualifiers |
 | [Plugin loading](internals/plugin-loading.md) | Why adding a tag needs no registration |
-| [The formula system](internals/formula-system.md) | Both engines: JEP, which the data runs on, and `PCGen-Formula` behind `MODIFY` |
+| [The formula system](internals/formula-system.md) | Both engines: JEP, which the data runs on, and the solver behind `MODIFY` |
 
 **The model**
 

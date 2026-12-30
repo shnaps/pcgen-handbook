@@ -60,7 +60,7 @@ undeclared names alike. `pchasvar` asks a narrower question: was this name decla
 
 So guarding a block with `pchasvar` can hide a value `pcvar` would have printed.
 
-*Source: [`PCHasVarFunction.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/io/freemarker/PCHasVarFunction.java)*
+*Source: [`PCHasVarFunction.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/io/freemarker/PCHasVarFunction.java)*
 
 ### `pcboolean` — test a condition
 

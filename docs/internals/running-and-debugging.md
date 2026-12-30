@@ -9,7 +9,7 @@ errors it prints. Read [building from source](building.md) first — this page a
 build already works.
 
 All paths are relative to the PCGen repository root, at commit
-[`d4ade6d5`](https://github.com/PCGen/pcgen/tree/d4ade6d509f4206b1c1789848752e633ec3c134c).
+[`0e01fe87`](https://github.com/PCGen/pcgen/tree/0e01fe87e245654bda826cc94550a8a6b5149b39).
 
 ## Attaching from Gradle
 
@@ -78,11 +78,11 @@ Five more properties go with them — `testfx.robot`, `prism.verbose`,
 Without them a test that touches JavaFX fails on the module system rather than on
 anything you wrote. `mods/lib` exists only after `extractJavaFXLocal` has run once.
 
-*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/build.gradle)*
+*Source: [`build.gradle`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/build.gradle)*
 
 ## Reading errors instead of stepping
 
-Most of what you want is already printed. `pcgen.util.Logging` is called 832 times for
+Most of what you want is already printed. `pcgen.util.Logging` is called 829 times for
 errors alone, and [startup](startup.md#logging) covers where its configuration comes from
 and what `-v` does.
 
@@ -99,7 +99,7 @@ for it. There are three registrations in the whole program:
 anything logged outside a load, reaches the log file and nothing else. A silent failure
 is often a message that was printed to a level nobody was listening to.
 
-*Source: [`Logging.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/util/Logging.java), [`SourceFileLoader.java`](https://github.com/PCGen/pcgen/blob/d4ade6d509f4206b1c1789848752e633ec3c134c/code/src/java/pcgen/persistence/SourceFileLoader.java)*
+*Source: [`Logging.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/util/Logging.java), [`SourceFileLoader.java`](https://github.com/PCGen/pcgen/blob/0e01fe87e245654bda826cc94550a8a6b5149b39/code/src/java/pcgen/persistence/SourceFileLoader.java)*
 
 ## Where to break, by symptom
 
